@@ -1,1 +1,1 @@
-WIP
+WIP. Translation via implementing [Mozilla Fluent](https://projectfluent.org/) is a planned feature.
