@@ -129,8 +129,8 @@ TabIt stores music on a grid of **4 spaces per quarter-note beat** (16th-note re
   * **Quarter-note beat (`pos % 4 == 0`, 4 spaces):** `4:3` (8th triplets), `4:6` (16th sextuplets), `4:5` (quintuplets), `4:7` (septuplets).
   * **Compound dotted-quarter (`bar_len % 6 == 0 && pos % 6 == 0`, 6 spaces, e.g. 6/8, 9/8, 12/8):** `6:4` (duplets) and `6:8` (quadruplets).
 * **Window Cost Function (`eval_grid_cost`):** A candidate subdivision is valid only if every note in `[w_start, w_end]` lands within its `max_err` tolerance (e.g., `0.18` spaces for normal, `0.12` for `4:3`, `0.09` for `4:6`, `0.08` for `4:5`, `0.07` for `4:7`) and—for ATRs—at least one note genuinely sits off the plain grid or avoids a grid collision. Each accepted window is scored:
-  $$\text{cost} = \sum (\text{err}^2) + (\text{collisions} \times 5.0) + \text{atr\_bias}$$
-  where `atr_bias` is `0.0` (normal), `0.04` (triplets/32nds), `0.06` (sextuplets), or `0.09` (exotics/compound). Choosing the minimum-cost path across the entire bar avoids premature greedy splits and handles mixed rhythms seamlessly. (When `smart_rhythm_dp` is disabled, Rabit falls back to a greedy left-to-right `try_fit_atr_window` matcher.)
+  $$\text{cost} = \sum (\text{err}^2) + (\text{collisions} \times 5.0) + \text{atr\-bias}$$
+  where `atr-bias` is `0.0` (normal), `0.04` (triplets/32nds), `0.06` (sextuplets), or `0.09` (exotics/compound). Choosing the minimum-cost path across the entire bar avoids premature greedy splits and handles mixed rhythms seamlessly. (When `smart_rhythm_dp` is disabled, Rabit falls back to a greedy left-to-right `try_fit_atr_window` matcher.)
 
 ---
 
@@ -160,7 +160,7 @@ Rabit builds a list of valid shapes for every moment in the song, then finds the
   * **Monotonic Pitch Lanes:** Strongly encourages bass-on-low-strings / treble-on-high-strings ordering (`+120.0` per string pitch inversion).
   * **Clean Fret Numbers:** Gently favors lower, tidy fret numbers (`0.6 * fret` for `0..=24`; `200.0 + 12.0 * (fret - 24)` above 24).
 * **Sequence Dynamic Programming (`arrange_sequence_v2`):** Runs a Viterbi-style forward pass across all note groups:
-  * **Time-Weighted Hand Shifts (`time_weighted_shifts`):** Clamps inter-onset time to `delta_beats ∈ [0.125, 4.0]` and multiplies fret-center jump cost by $4.5 / \sqrt{\text{delta\_beats}}$—making fast 16th-note shifts ~`2.8×` more expensive than slow quarter-note shifts. Also tracks `eff_centers`, carrying forward the previous hand position across open strings (`fret == 0`) so an open string does not pull the virtual hand back to fret 0 mid-solo.
+  * **Time-Weighted Hand Shifts (`time_weighted_shifts`):** Clamps inter-onset time to `delta_beats ∈ [0.125, 4.0]` and multiplies fret-center jump cost by $4.5 / \sqrt{\text{delta\-beats}}$—making fast 16th-note shifts ~`2.8×` more expensive than slow quarter-note shifts. Also tracks `eff_centers`, carrying forward the previous hand position across open strings (`fret == 0`) so an open string does not pull the virtual hand back to fret 0 mid-solo.
   * **Sustain-Aware String Choice (`sustain_aware_strings`):** Looks up closed notes from the previous group whose `end_tick > cur_tick + ppq/16`. Reusing a ringing string adds `+320.0` if playing a different pitch (preventing an unnatural choke) or `+40.0` if re-striking the exact same pitch.
   * **String-Skip Minimization (`minimize_string_skips`):** Between consecutive single-note steps, string index jumps `>= 2` incur `(ls_gap - 1) * 16.0`.
   * **Voice-Lane Continuity:** In non-guitar mode, rewards keeping repeating pitches on the exact same string (`-3.0`) with only a mild `0.8` weight on fret center drift.
